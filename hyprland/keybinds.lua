@@ -283,6 +283,13 @@ hl.bind("SHIFT + ALT + SUPER + f14", hl.dsp.exec_cmd([[bash -c '~/.config/hypr/s
 hl.bind("SUPER + Space", hl.dsp.exec_cmd([[bash -c '~/.config/hypr/scripts/voxd-record.sh --start']]), desc("Push-to-talk voice note (hold)"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd([[bash -c '~/.config/hypr/scripts/voxd-record.sh --stop']]), RELEASE)
 
+-- Voice commands (~/voicecmd, phrases in ~/voicecmd/phrases.toml): hold, say a
+-- phrase ("workspace three", "open browser"), release. start/stop are no-ops
+-- when already recording/idle, so a missed release can't invert the state.
+hl.bind(v.keys.voiceCommand, hl.dsp.exec_cmd([[bash -c '~/voicecmd/voicecmd start']]), desc("Voice command (hold, speak, release)"))
+hl.bind(v.keys.voiceCommand, hl.dsp.exec_cmd([[bash -c '~/voicecmd/voicecmd stop']]), RELEASE)
+hl.bind(v.keys.voiceListenToggle, hl.dsp.exec_cmd([[bash -c '~/voicecmd/voicecmd listen toggle']]), desc('Voice commands: toggle hands-free "computer, ..." listening'))
+
 ----------------------------------------------------------------------
 -- Volume
 ----------------------------------------------------------------------
