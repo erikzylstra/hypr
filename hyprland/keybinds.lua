@@ -72,7 +72,10 @@ hl.bind("SUPER + L", noctalia("panel-toggle launcher"), desc("App launcher"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd([[pkill tofi || ~/.config/hypr/scripts/tofi-menu.sh]]), desc("Action menu: power, Wi-Fi, toggles (tofi)"))
 
 hl.bind(v.keys.session, noctalia("panel-toggle session"), desc("Session menu: power off, reboot, lock"))
+hl.bind(v.keys.dismissNotifs, noctalia("notification-clear-active"), desc("Dismiss visible notifications", LOCKED))
 hl.bind(v.keys.clearNotifs, noctalia("notification-clear-history"), LOCKED)
+-- Also zeroes the bar's new-notification counter (~/.config/noctalia/plugins/notifcount).
+hl.bind(v.keys.notifHistory, noctalia("panel-toggle control-center notifications && noctalia msg plugin ez/notifcount:watcher all clear"), desc("Notification history"))
 hl.bind(v.keys.showPanels, noctalia("panel-toggle control-center"))
 hl.bind("SUPER + C", noctalia("panel-toggle control-center"))
 hl.bind("ALT + W", noctalia("panel-toggle wallpaper"))

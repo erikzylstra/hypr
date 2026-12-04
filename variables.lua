@@ -107,6 +107,8 @@ return {
         -- away from the home-row Ctrl/Alt, so the chord was hard to reach.
         session     = "SUPER + X",
         clearNotifs = "CTRL + ALT + C",
+        dismissNotifs = "ALT + SHIFT + C",
+        notifHistory = "SUPER + N",
         showPanels  = "SUPER + K",
     },
 }
