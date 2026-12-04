@@ -5,8 +5,9 @@ local theme = v.cursor.theme
 local size  = v.cursor.size
 
 local startup = {
-    -- Keyring and auth
-    "gnome-keyring-daemon --start --components=secrets",
+    -- Auth
+    -- KeePassXC (the Secret Service for Noctalia calendar tokens) is NOT autostarted on purpose;
+    -- launch it by hand when needed.
     "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
 
     -- Clipboard history
