@@ -231,7 +231,7 @@ hl.bind(v.keys.communication, hl.dsp.workspace.toggle_special("communication"))
 
 hl.bind(v.keys.terminal, hl.dsp.exec_cmd(v.apps.terminal))
 hl.bind(v.keys.browser, hl.dsp.exec_cmd(v.apps.browser))
-hl.bind(v.keys.notes, hl.dsp.exec_cmd(v.apps.notes))
+hl.bind(v.keys.notes, hl.dsp.exec_cmd(v.apps.notes), desc("Open ~/notes in Neovim"))
 hl.bind(v.keys.chrome, hl.dsp.exec_cmd(v.apps.chrome))
 hl.bind(v.keys.editor, hl.dsp.exec_cmd(v.apps.editor))
 hl.bind("SUPER + G", hl.dsp.exec_cmd("github-desktop"))

@@ -12,7 +12,7 @@ return {
         browser      = "firefox",
         editor       = "nvim",
         fileExplorer = "dolphin",
-        notes        = "cudatext",
+        notes        = "foot -D /home/erik/notes nvim",
         chrome       = "google-chrome-stable",
     },
 
@@ -113,8 +113,8 @@ return {
 
         -- Voice commands (~/voicecmd): hold to talk; the second toggles the
         -- hands-free "computer, ..." wake word.
-        -- code:193 is F15, sent by the chocofi's right outer thumb key
-        -- (KC_F15 on _BASE). Bound by keycode because XKB names that key
+        -- code:193 is F15, sent while the chocofi's right outer thumb key is held
+        -- (ESC_PTT on _BASE: tap = Esc, hold 300 ms = F15). Bound by keycode because XKB names that key
         -- XF86Launch6, not F15.
         voiceCommand      = "code:193",
         voiceListenToggle = "SHIFT + code:193",
