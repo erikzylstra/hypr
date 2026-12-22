@@ -62,6 +62,7 @@ return {
     },
 
     volumeStep = 5, -- percent
+    resizeStep = 60, -- pixels per CTRL + SUPER + H/J/K/L press
 
     -- Mod-only aliases: combined with a key at the call site, e.g.
     -- `hl.bind(mods.goToWs .. " + 1", ...)`. Mirrors hyprlang `bind = $kbGoToWs, 1`.

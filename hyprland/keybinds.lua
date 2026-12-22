@@ -195,6 +195,18 @@ for key, dir in pairs(dirs) do
 	hl.bind("ALT + CTRL + SHIFT + " .. key, directional.move_root(dir), desc("Move window " .. dir .. " (workspace edge / break out)"))
 end
 
+-- Resize the focused window: L/H = wider/narrower, J/K = taller/shorter. In hy3 a
+-- resize across the container's split resizes the whole container. Hold to repeat.
+-- No arrow variants: CTRL + SUPER + left/right switch workspaces.
+for key, r in pairs({
+	h = { -v.resizeStep, 0, "narrower" },
+	l = { v.resizeStep, 0, "wider" },
+	k = { 0, -v.resizeStep, "shorter" },
+	j = { 0, v.resizeStep, "taller" },
+}) do
+	hl.bind("CTRL + SUPER + " .. key, hl.dsp.window.resize({ x = r[1], y = r[2], relative = true }), desc("Make window/container " .. r[3], REPEAT))
+end
+
 -- Create a region around the focused leaf; new windows join that region.
 -- Keyed like tmux splits: backslash (|) = side by side, minus = top/bottom.
 -- Example: open A/B, focus B, ALT+CTRL+Backslash, open C -> H[A,H[B,C]].
