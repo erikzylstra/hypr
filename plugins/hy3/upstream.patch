@@ -1,0 +1,129 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 83b0bbd..ead4480 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -17,6 +17,7 @@ add_library(hy3 SHARED
+ 	src/main.cpp
+ 	src/dispatchers.cpp
+ 	src/Hy3Layout.cpp
++	src/LocalMove.cpp
+ 	src/Hy3Node.cpp
+ 	src/TabGroup.cpp
+ 	src/shaders.cpp
+diff --git a/src/Hy3Layout.hpp b/src/Hy3Layout.hpp
+index a25a5ae..a47fa5f 100644
+--- a/src/Hy3Layout.hpp
++++ b/src/Hy3Layout.hpp
+@@ -142,6 +142,9 @@ public:
+ 	void changeGroupEphemeralityOn(Hy3Node&, bool ephemeral);
+ 	void shiftNode(Hy3Node&, ShiftDirection, bool once, bool visible);
+ 	void shiftWindow(const Workspace::CHLWorkspace* workspace, ShiftDirection, bool once, bool visible);
++	void shiftWindowLocal(ShiftDirection);
++	void shiftWindowRoot(ShiftDirection);
++	void shiftWindowInto(ShiftDirection);
+ 	void shiftFocus(const Workspace::CHLWorkspace* workspace, ShiftDirection, bool visible, bool warp);
+ 	void toggleFocusLayer(const Workspace::CHLWorkspace* workspace, bool warp);
+ 	bool shiftMonitor(Hy3Node&, ShiftDirection, bool follow);
+diff --git a/src/dispatchers.cpp b/src/dispatchers.cpp
+index 74e9a95..b0c22cf 100644
+--- a/src/dispatchers.cpp
++++ b/src/dispatchers.cpp
+@@ -441,6 +441,78 @@ static SDispatchResult moveWindow(ShiftDirection shift, bool once, bool visible)
+ 	return SDispatchResult {};
+ }
+ 
++static SDispatchResult moveWindowLocal(ShiftDirection shift) {
++	auto* hy3 = hy3InstanceForAction();
++	if (hy3) hy3->shiftWindowLocal(shift);
++	return SDispatchResult {};
++}
++
++static int luaMoveWindowLocal(lua_State* L) {
++	static constexpr const char* FN = "hl.plugin.hy3.move_window_local";
++	luaCheckArgCount(L, FN, 1, 1);
++	auto shift = luaShiftArg(L, 1, FN);
++	lua_pushinteger(L, static_cast<lua_Integer>(shift));
++	lua_pushcclosure(L, [](lua_State* L) -> int {
++		moveWindowLocal(static_cast<ShiftDirection>(lua_tointeger(L, lua_upvalueindex(1))));
++		return 0;
++	}, 1);
++	return 1;
++}
++
++static SDispatchResult dispatch_movewindowlocal(std::string value) {
++	auto shift = parseShiftArg(value);
++	if (!shift) return { .success = false, .error = "expected left/right/up/down" };
++	return moveWindowLocal(*shift);
++}
++
++static SDispatchResult moveWindowRoot(ShiftDirection shift) {
++	auto* hy3 = hy3InstanceForAction();
++	if (hy3) hy3->shiftWindowRoot(shift);
++	return SDispatchResult {};
++}
++
++static int luaMoveWindowRoot(lua_State* L) {
++	static constexpr const char* FN = "hl.plugin.hy3.move_window_root";
++	luaCheckArgCount(L, FN, 1, 1);
++	auto shift = luaShiftArg(L, 1, FN);
++	lua_pushinteger(L, static_cast<lua_Integer>(shift));
++	lua_pushcclosure(L, [](lua_State* L) -> int {
++		moveWindowRoot(static_cast<ShiftDirection>(lua_tointeger(L, lua_upvalueindex(1))));
++		return 0;
++	}, 1);
++	return 1;
++}
++
++static SDispatchResult dispatch_movewindowroot(std::string value) {
++	auto shift = parseShiftArg(value);
++	if (!shift) return { .success = false, .error = "expected left/right/up/down" };
++	return moveWindowRoot(*shift);
++}
++
++static SDispatchResult moveWindowInto(ShiftDirection shift) {
++	auto* hy3 = hy3InstanceForAction();
++	if (hy3) hy3->shiftWindowInto(shift);
++	return SDispatchResult {};
++}
++
++static int luaMoveWindowInto(lua_State* L) {
++	static constexpr const char* FN = "hl.plugin.hy3.move_window_into";
++	luaCheckArgCount(L, FN, 1, 1);
++	auto shift = luaShiftArg(L, 1, FN);
++	lua_pushinteger(L, static_cast<lua_Integer>(shift));
++	lua_pushcclosure(L, [](lua_State* L) -> int {
++		moveWindowInto(static_cast<ShiftDirection>(lua_tointeger(L, lua_upvalueindex(1))));
++		return 0;
++	}, 1);
++	return 1;
++}
++
++static SDispatchResult dispatch_movewindowinto(std::string value) {
++	auto shift = parseShiftArg(value);
++	if (!shift) return { .success = false, .error = "expected left/right/up/down" };
++	return moveWindowInto(*shift);
++}
++
+ static int luaMoveWindow(lua_State* L) {
+ 	static constexpr const char* FN = "hl.plugin.hy3.move_window";
+ 	luaCheckArgCount(L, FN, 1, 2);
+@@ -957,6 +1029,9 @@ static void registerLuaDispatchers() {
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "toggle_focus_layer", luaToggleFocusLayer);
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "warp_cursor", luaWarpCursor);
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "move_window", luaMoveWindow);
++	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "move_window_local", luaMoveWindowLocal);
++	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "move_window_root", luaMoveWindowRoot);
++	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "move_window_into", luaMoveWindowInto);
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "move_to_workspace", luaMoveToWorkspace);
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "change_focus", luaChangeFocus);
+ 	HyprlandAPI::addLuaFunction(PHANDLE, "hy3", "focus_tab", luaFocusTab);
+@@ -976,6 +1051,9 @@ void registerDispatchers() {
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:togglefocuslayer", dispatch_togglefocuslayer);
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:warpcursor", dispatch_warpcursor);
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:movewindow", dispatch_movewindow);
++	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:movewindowlocal", dispatch_movewindowlocal);
++	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:movewindowroot", dispatch_movewindowroot);
++	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:movewindowinto", dispatch_movewindowinto);
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:movetoworkspace", dispatch_move_to_workspace);
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:changefocus", dispatch_changefocus);
+ 	HyprlandAPI::addDispatcherV2(PHANDLE, "hy3:focustab", dispatch_focustab);

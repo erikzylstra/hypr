@@ -1,10 +1,11 @@
--- general + dwindle layout.
+-- General settings; patched hy3 when installed, otherwise dwindle.
 
 local v = require("variables")
+local directional = require("lib.directional-tiling")
 
 hl.config({
     general = {
-        layout = "dwindle",
+        layout = directional.layout,
 
         allow_tearing = false, -- lets the `immediate` window rule work
 
@@ -25,3 +26,11 @@ hl.config({
         smart_resizing = true,
     },
 })
+
+if directional.enabled then
+    hl.config({ plugin = { hy3 = {
+        node_collapse_policy = 1,
+        group_inset = 0,
+        autotile = { enable = false }, -- new windows are peers until explicitly grouped
+    } } })
+end

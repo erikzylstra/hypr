@@ -9,6 +9,7 @@
 -- Window-state actions therefore call hl.dsp.window.* / hl.dsp.group.* directly.
 
 local v = require("variables")
+local directional = require("lib.directional-tiling")
 
 ----------------------------------------------------------------------
 -- Helpers / flag presets
@@ -188,9 +189,17 @@ local dirs = {
 	j = "down",
 }
 for key, dir in pairs(dirs) do
-	hl.bind("ALT + " .. key, hl.dsp.focus({ direction = dir }))
-	hl.bind("ALT + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }))
+	hl.bind("ALT + " .. key, directional.focus(dir))
+	hl.bind("ALT + SHIFT + " .. key, directional.move(dir), desc("Move window " .. dir .. " (local container)"))
+	hl.bind("ALT + CTRL + " .. key, directional.move_into(dir), desc("Move window " .. dir .. " into the neighbouring window's region / container"))
+	hl.bind("ALT + CTRL + SHIFT + " .. key, directional.move_root(dir), desc("Move window " .. dir .. " (workspace edge / break out)"))
 end
+
+-- Create a region around the focused leaf; new windows join that region.
+-- Keyed like tmux splits: backslash (|) = side by side, minus = top/bottom.
+-- Example: open A/B, focus B, ALT+CTRL+Backslash, open C -> H[A,H[B,C]].
+hl.bind("ALT + CTRL + Backslash", directional.make_group("h"), desc("Next window opens beside this one (hy3 container)"))
+hl.bind("ALT + CTRL + Minus", directional.make_group("v"), desc("Next window opens below this one (hy3 container)"))
 
 -- Mouse drag/resize
 hl.bind("ALT + mouse:272", hl.dsp.window.drag(), MOUSE)
