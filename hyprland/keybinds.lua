@@ -73,6 +73,7 @@ hl.bind("SUPER + T", hl.dsp.exec_cmd([[pkill tofi || ~/.config/hypr/scripts/tofi
 
 hl.bind(v.keys.session, noctalia("panel-toggle session"), desc("Session menu: power off, reboot, lock"))
 hl.bind(v.keys.dismissNotifs, noctalia("notification-clear-active"), desc("Dismiss visible notifications", LOCKED))
+hl.bind(v.keys.dismissOneNotif, hl.dsp.exec_cmd("~/.config/hypr/scripts/dismiss-notification.sh"), desc("Dismiss newest active notification", LOCKED))
 hl.bind(v.keys.clearNotifs, noctalia("notification-clear-history"), LOCKED)
 -- Also zeroes the bar's new-notification counter (~/.config/noctalia/plugins/notifcount).
 hl.bind(v.keys.notifHistory, noctalia("panel-toggle control-center notifications && noctalia msg plugin ez/notifcount:watcher all clear"), desc("Notification history"))

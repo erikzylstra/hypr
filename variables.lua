@@ -108,6 +108,7 @@ return {
         session     = "SUPER + X",
         clearNotifs = "CTRL + ALT + C",
         dismissNotifs = "ALT + SHIFT + C",
+        dismissOneNotif = "SUPER + J",
         notifHistory = "SUPER + N",
         showPanels  = "SUPER + K",
 
